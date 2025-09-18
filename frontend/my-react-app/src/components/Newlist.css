@@ -1,0 +1,79 @@
+/* Container for the centered top block */
+.newlist-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  padding-top: 20px;
+  min-height: 20vh;
+}
+
+/* The centered block */
+.newlist-block {
+  background-color: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 500px;
+  text-align: center;
+}
+
+/* Optional: Styling for content inside the block */
+.newlist-block h2 {
+  margin-top: 0;
+  margin-bottom: 16px;
+  color: #333;
+  font-size: 24px;
+}
+
+.newlist-block p {
+  color: #666;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+/* Input styling */
+.newlist-block input {
+  width: 70%;
+  padding: 12px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 16px;
+  margin-right: 8px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.newlist-block input:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+/* Button styling - specific to newlist */
+.newlist-block .add-list-btn {
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 12px 20px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-left: 8px;
+  display: inline-block;
+  min-width: 50px;
+}
+
+.newlist-block .add-list-btn:hover {
+  background-color: #218838;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+}
+
+.newlist-block .add-list-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(40, 167, 69, 0.2);
+}

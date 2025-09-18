@@ -1,0 +1,150 @@
+/* Card-style container for each list */
+.list-container {
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+  padding: 24px;
+  margin: 16px;
+  width: 300px;
+  min-height: 200px;
+  transition: all 0.3s ease;
+  border: 1px solid #e1e5e9;
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 auto; /* Don't grow or shrink, keep fixed size */
+}
+
+.task-inputs {
+
+    padding: 10px;
+    border-radius: 8px;
+    background-color:rgb(178, 255, 202);
+    font-size: 12px;
+    font-weight: 500;
+    display: block;  
+
+ 
+}   
+.task-inputs input{
+ 
+    display: block;  
+    margin : auto auto;
+    padding: 5px;
+    border-radius: 8px;
+    width: 80%;
+
+ 
+}   
+
+
+/* Hover effect for cards */
+.list-container:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15), 0 3px 6px rgba(0, 0, 0, 0.1);
+  border-color: #c8d6e5;
+}
+
+/* List title styling */
+.list-container h2 {
+  margin: 0 0 16px 0;
+  color: #2c3e50;
+  font-size: 20px;
+  font-weight: 600;
+  border-bottom: 2px solid #f8f9fa;
+  padding-bottom: 8px;
+  text-align: center   ;
+}
+
+/* Add task button styling */
+.task-inputs .add-task-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-left: 8px;
+}
+
+.task-inputs .add-task-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.task-inputs .add-task-btn:active {
+  transform: translateY(0);
+}
+
+/* Optional: Add a subtle pattern to the card */
+.list-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c);
+  border-radius: 12px 12px 0 0;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .list-container {
+    width: calc(100% - 32px);
+    margin: 16px;
+  }
+}
+
+/* Flexbox container for cards layout */
+.todolist-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 20px;
+  gap: 0; /* Remove gap since cards have their own margins */
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Center cards when there are few items */
+.todolist-grid {
+  justify-content: center;
+}
+
+/* No lists message styling */
+.no-lists {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+  font-size: 18px;
+  background-color: #f8f9fa;
+  border-radius: 12px;
+  margin: 20px;
+  border: 2px dashed #ddd;
+}
+
+/* Responsive adjustments for flex layout */
+@media (max-width: 768px) {
+  .todolist-grid {
+    justify-content: center;
+    padding: 10px;
+  }
+  
+  .list-container {
+    width: calc(100% - 32px);
+    max-width: 400px;
+    margin: 8px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .todolist-grid {
+    justify-content: center;
+  }
+}
