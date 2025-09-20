@@ -7,7 +7,7 @@ const app = express();
 app.use(express.json());
 app.use(cors()); // Allow frontend to connect
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3000;
 
 // In-memory storage for now (we'll replace with MongoDB later)
 let todoLists = [
@@ -15,7 +15,7 @@ let todoLists = [
     id: 1,
     name: "Sample List",
     tasks: [
-      { id: 1, text: "Sample task", date: "2024-09-17", completed: false }
+      { id: 1, text: "Adithya.", date: "2024-09-17", completed: false}
     ]
   }
 ];
@@ -29,20 +29,24 @@ app.get('/api/lists', (req, res) => {
 
 // Create new list
 app.post('/api/lists', (req, res) => {
+  
   const { name } = req.body;
   const newList = {
-    id: Date.now(),
+    id: todoLists.length + 1, // Simple incremental ID
     name,
     tasks: []
   };
   
   todoLists.push(newList);
   res.status(201).json(newList);
+  console.log(todoLists);
 });
 
 // Add task to list
 app.post('/api/lists/:listId/tasks', (req, res) => {
+  
   const { listId } = req.params;
+  console.log(listId);
   const { text, date } = req.body;
   
   const listIndex = todoLists.findIndex(list => list.id == listId);
@@ -58,6 +62,7 @@ app.post('/api/lists/:listId/tasks', (req, res) => {
   };
 
   todoLists[listIndex].tasks.push(newTask);
+
   res.status(201).json(newTask);
 });
 

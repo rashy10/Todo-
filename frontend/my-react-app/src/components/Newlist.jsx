@@ -4,13 +4,28 @@ import { useState } from 'react'
 export default function NewList({ setList }) {
   const [newListName, setNewListName] = useState('')
 
-  const handleCreateList = () => {
+  const handleCreateList = async () => {
     if (newListName.trim() === '') return
 
     setList(prev => 
       [...prev,  { name: newListName.trim() , tasks: [] }]
     )
     setNewListName('')
+
+    try{
+        const response = await fetch("http://localhost:3000/api/lists", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: newListName })
+      });
+      if (!response.ok) {
+        throw new Error('Failed to add task'); 
+      }
+      const createdTask = await response.json();
+    }catch (err) {
+      console.error("Error:", err);
+    }
+    
   }
 
   return (

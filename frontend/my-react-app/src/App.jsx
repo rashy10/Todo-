@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState , useEffect} from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './App.css'
@@ -8,14 +8,48 @@ import List from './components/List.jsx'
 function App() {
   
   const [todoList, setTodolist] = useState([])
-  console.log(todoList)
+  const load = async () => {
+    try{
+      const response = await fetch("http://localhost:3000/api/lists");
+      if (!response.ok) {
+        throw new Error('Failed to fetch lists');
+      }
+      const lists = await response.json();
+      setTodolist(lists);
+    }catch (err) {
+      console.error("Error:", err);
+    }
+  }
+  useEffect(() => {
+    load();
+  }, []); // <-- empty array = run only on mount
+
   
-  const addTaskToList = (listIndex, newTask) => {
-    setTodolist(prev => 
-      prev.map((list, index) => 
-        index === listIndex ? { ...list, tasks: [...list.tasks, newTask] } : list
-      )
-    )
+
+  const addTaskToList = async (listIndex, newTask) => {
+    // setTodolist(prev =>
+    //   prev.map((list, index) =>
+    //     index === listIndex ? { ...list, tasks: [...list.tasks, newTask] } : list
+    //   )
+    // )
+    console.log(newTask);
+    console.log(listIndex);
+
+    try{
+      const response = await fetch(`http://localhost:3000/api/lists/${listIndex+1}/tasks`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newTask)
+      });
+      if (!response.ok) {
+        throw new Error('Failed to add task');
+      }
+      const createdTask = await response.json();
+      console.log('Task added:', createdTask);
+    }catch (err) {
+      console.error("Error:", err);
+    }
+    load();
   }
 
   const deleteTaskFromList = (listIndex, taskId) => {
