@@ -27,13 +27,7 @@ function App() {
   
 
   const addTaskToList = async (listIndex, newTask) => {
-    // setTodolist(prev =>
-    //   prev.map((list, index) =>
-    //     index === listIndex ? { ...list, tasks: [...list.tasks, newTask] } : list
-    //   )
-    // )
-    console.log(newTask);
-    console.log(listIndex);
+  
 
     try{
       const response = await fetch(`http://localhost:3000/api/lists/${listIndex+1}/tasks`, {
@@ -52,11 +46,20 @@ function App() {
     load();
   }
 
-  const deleteTaskFromList = (listIndex, taskId) => {
-    setTodolist(prev =>(
-      prev.map((list,index)=>
-        index === listIndex ? { ...list, tasks: list.tasks.filter((task) => task.id !== taskId) } : list
-    )))
+  const deleteTaskFromList = async (listIndex, taskId) => {
+    // setTodolist(prev =>(
+    //   prev.map((list,index)=>
+    //     index === listIndex ? { ...list, tasks: list.tasks.filter((task) => task.id !== taskId) } : list
+    // )))
+
+    const response = await fetch(`http://localhost:3000/api/lists/${listIndex+1}/tasks/${taskId}`, 
+      { method: 'DELETE', headers: { 'Content-Type': 'application/json' } })
+
+    if (!response.ok) {
+      throw new Error('Failed to delete task');
+    }
+    console.log('Task deleted:');
+    load();
   }
   return (
     <div>

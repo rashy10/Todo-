@@ -39,14 +39,12 @@ app.post('/api/lists', (req, res) => {
   
   todoLists.push(newList);
   res.status(201).json(newList);
-  console.log(todoLists);
 });
 
 // Add task to list
 app.post('/api/lists/:listId/tasks', (req, res) => {
   
   const { listId } = req.params;
-  console.log(listId);
   const { text, date } = req.body;
   
   const listIndex = todoLists.findIndex(list => list.id == listId);
@@ -69,6 +67,7 @@ app.post('/api/lists/:listId/tasks', (req, res) => {
 // Delete task from list
 app.delete('/api/lists/:listId/tasks/:taskId', (req, res) => {
   const { listId, taskId } = req.params;
+  console.log(listId, taskId);
   
   const listIndex = todoLists.findIndex(list => list.id == listId);
   if (listIndex === -1) {
