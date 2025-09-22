@@ -40,6 +40,7 @@ export default function NewList({ setList }) {
         />
         <button className="add-list-btn" onClick={handleCreateList}>+</button>
       </div>
+ 
     </div>
   )
 }

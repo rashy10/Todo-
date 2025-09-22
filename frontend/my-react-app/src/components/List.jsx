@@ -2,7 +2,7 @@ import './List.css'
 import { useState } from 'react'
 import Listtask from './Listtask.jsx'
 
-export default function List({ list ,listIndex, onAddTask, onDeleteTaskitem}) {
+export default function List({ list ,listIndex, onAddTask, onDeleteTaskitem,onDeleteList}) {
     const [newTask, setNewTask] = useState('')  
     const [newDate, setNewDate] = useState('')
 
@@ -46,7 +46,7 @@ export default function List({ list ,listIndex, onAddTask, onDeleteTaskitem}) {
            
         )}
         </div>
-        
+        <button onClick={() => onDeleteList(listIndex)}>X</button>
 
     </div>
 

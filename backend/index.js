@@ -1,57 +1,70 @@
 const express = require('express');
 const cors = require('cors');
-
+const { MongoClient, ServerApiVersion } = require('mongodb');
 const app = express();
+const dotenv = require( "dotenv");
+const { ObjectId } = require("mongodb");
+dotenv.config();
 
 // Middleware
 app.use(express.json());
 app.use(cors()); // Allow frontend to connect
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT 
+const uri = process.env.MONGODB_URI;
 
-// In-memory storage for now (we'll replace with MongoDB later)
-let todoLists = [
-  {
-    id: 1,
-    name: "Sample List",
-    tasks: [
-      { id: 1, text: "Adithya.", date: "2024-09-17", completed: false}
-    ]
-  }
-];
+
 
 // API Routes
 
+
+let db; // we'll store our database reference here
+
+async function connectDB() {
+  try {
+    const client = new MongoClient(process.env.MONGODB_URI);
+    await client.connect();
+    db = client.db(process.env.DB_NAME); // connect to the right DB
+    console.log("✅ MongoDB connected");
+  } catch (err) {
+    console.error("❌ MongoDB connection failed:", err);
+    process.exit(1);
+  }
+}
+
 // Get all lists
-app.get('/api/lists', (req, res) => {
-  res.json(todoLists);
+app.get('/api/lists', async(req, res) => {
+  
+  try{
+    const todo = await db.collection("lists").find({}).toArray();
+    res.json(todo);
+  }
+
+  catch(err){console.log(err)}
 });
 
+
+
 // Create new list
-app.post('/api/lists', (req, res) => {
+app.post('/api/lists',async  (req, res) => {
   
   const { name } = req.body;
   const newList = {
-    id: todoLists.length + 1, // Simple incremental ID
     name,
     tasks: []
   };
   
-  todoLists.push(newList);
+  await db.collection("lists").insertOne(newList);
+  
   res.status(201).json(newList);
 });
 
 // Add task to list
-app.post('/api/lists/:listId/tasks', (req, res) => {
+app.post('/api/lists/:listId/tasks', async (req, res) => {
   
   const { listId } = req.params;
   const { text, date } = req.body;
   
-  const listIndex = todoLists.findIndex(list => list.id == listId);
-  if (listIndex === -1) {
-    return res.status(404).json({ error: 'List not found' });
-  }
-
   const newTask = {
     id: Date.now(),
     text,
@@ -59,29 +72,52 @@ app.post('/api/lists/:listId/tasks', (req, res) => {
     completed: false
   };
 
-  todoLists[listIndex].tasks.push(newTask);
+  try{
+    const todo = await db.collection("lists").updateOne(
+      { _id: new ObjectId(listId)  },{ $push: { tasks: newTask } }
+    );
+    
+    if (todo.matchedCount === 0) {
+      return res.status(404).json({ error: 'list not' });
+    }
+  } catch(err){console.log(err)}
 
   res.status(201).json(newTask);
 });
 
 // Delete task from list
-app.delete('/api/lists/:listId/tasks/:taskId', (req, res) => {
+app.delete('/api/lists/:listId/tasks/:taskId', async (req, res) => {
   const { listId, taskId } = req.params;
-  console.log(listId, taskId);
-  
-  const listIndex = todoLists.findIndex(list => list.id == listId);
-  if (listIndex === -1) {
-    return res.status(404).json({ error: 'List not found' });
-  }
 
-  const taskIndex = todoLists[listIndex].tasks.findIndex(task => task.id == taskId);
-  if (taskIndex === -1) {
-    return res.status(404).json({ error: 'Task not found' });
-  }
+  try{
+    const todo = await db.collection("lists").updateOne(
+      { _id: new ObjectId(listId)  },{ $pull: { tasks: { id: parseInt(taskId) } } }
+    );
+    
+    if (todo.matchedCount === 0) {
+      return res.status(404).json({ error: 'list not' });
+    }
+  } catch(err){console.log(err)}  
 
-  todoLists[listIndex].tasks.splice(taskIndex, 1);
-  res.json({ message: 'Task deleted successfully' });
+
+  res.status(201).json({ message: 'Task deleted successfully' });
 });
+
+app.delete('/api/deletelists/:listId', async (req, res) => {
+  const { listId } = req.params;
+
+  try{
+    const todo = await db.collection("lists").deleteOne(
+      { _id: new ObjectId(listId)  }
+    );
+    
+    if (todo.deletedCount === 0) {
+      return res.status(404).json({ error: 'list not found' });
+    }
+  } catch(err){console.log(err)}
+
+  res.status(201).json({ message: 'List deleted successfully' });
+}); 
 
 // Test route
 app.get('/', (req, res) => {
@@ -89,35 +125,35 @@ app.get('/', (req, res) => {
 });
 
 // Start server
-app.listen(3000, () => {
+connectDB().then(()=>{app.listen(3000, () => {
   console.log(`Server running on http://localhost:3000`);
+});})
+
+
+const client = new MongoClient(uri, {
+  serverApi: {
+    version: ServerApiVersion.v1,
+    strict: true,
+    deprecationErrors: true,
+  }
 });
 
 
-// const client = new MongoClient(uri, {
-//   serverApi: {
-//     version: ServerApiVersion.v1,
-//     strict: true,
-//     deprecationErrors: true,
-//   }
-// });
 
 
-
-
-// async function run() {
-//   try {
-//     // Connect the client to the server	(optional starting in v4.7)
-//     await client.connect();
-//     // Send a ping to confirm a successful connection
-//     await client.db("admin").command({ ping: 1 });
-//     console.log("Pinged your deployment. You successfully connected to MongoDB!");
-//   } finally {
-//     // Ensures that the client will close when you finish/error
-//     await client.close();
-//   }
-// }
-// run().catch(console.dir);
+async function run() {
+  try {
+    // Connect the client to the server	(optional starting in v4.7)
+    await client.connect();
+    // Send a ping to confirm a successful connection
+    await client.db("admin").command({ ping: 1 });
+    console.log("Pinged your deployment. You successfully connected to MongoDB!");
+  } finally {
+    // Ensures that the client will close when you finish/error
+    await client.close();
+  }
+}
+run().catch(console.dir);
 
 
 
@@ -126,10 +162,6 @@ app.listen(3000, () => {
 
 
 
-// // Test route
-// app.get('/', (req, res) => {
-//   res.json({ message: 'Todo API is running!', dbStatus: db ? 'Connected' : 'Disconnected' });
-// });
 
 
 

@@ -27,10 +27,11 @@ function App() {
   
 
   const addTaskToList = async (listIndex, newTask) => {
+   
   
 
     try{
-      const response = await fetch(`http://localhost:3000/api/lists/${listIndex+1}/tasks`, {
+      const response = await fetch(`http://localhost:3000/api/lists/${listIndex}/tasks`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newTask)
@@ -47,12 +48,9 @@ function App() {
   }
 
   const deleteTaskFromList = async (listIndex, taskId) => {
-    // setTodolist(prev =>(
-    //   prev.map((list,index)=>
-    //     index === listIndex ? { ...list, tasks: list.tasks.filter((task) => task.id !== taskId) } : list
-    // )))
-
-    const response = await fetch(`http://localhost:3000/api/lists/${listIndex+1}/tasks/${taskId}`, 
+    
+    
+    const response = await fetch(`http://localhost:3000/api/lists/${listIndex}/tasks/${taskId}`, 
       { method: 'DELETE', headers: { 'Content-Type': 'application/json' } })
 
     if (!response.ok) {
@@ -61,14 +59,26 @@ function App() {
     console.log('Task deleted:');
     load();
   }
+  const deleteList = async (listId) => {
+    const response = await fetch(`http://localhost:3000/api/deletelists/${listId}`, 
+      { method: 'DELETE', headers: { 'Content-Type': 'application/json' } })
+
+    if (!response.ok) {
+      throw new Error('Failed to delete list');
+    }
+    console.log('List deleted:');
+    load();
+  }
+
   return (
     <div>
       <NewList setList={setTodolist} />
       <main className="lists-section">
       {todoList.length === 0 ? ( <div className="no-lists">No lists created yet</div>) : (
             <div className="todolist-grid">
-              {todoList.map((element,id) => (
-                <List key={id} list={element} listIndex={id} onAddTask={addTaskToList}  onDeleteTaskitem={deleteTaskFromList} />
+              {todoList.map((element) => (
+                <List key={element.id} list={element} listIndex={element._id} onAddTask={addTaskToList}  onDeleteTaskitem={deleteTaskFromList}  onDeleteList={deleteList} />
+                
               ))}
             </div>
           )}
