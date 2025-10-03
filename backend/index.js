@@ -4,6 +4,10 @@ const { MongoClient, ServerApiVersion } = require('mongodb');
 const app = express();
 const dotenv = require( "dotenv");
 const { ObjectId } = require("mongodb");
+const e = require('express');
+const { v4: uuidv4 } = require('uuid');
+    
+    
 dotenv.config();
 
 // Middleware
@@ -50,6 +54,7 @@ app.post('/api/lists',async  (req, res) => {
   
   const { name } = req.body;
   const newList = {
+    id: uuidv4(),
     name,
     tasks: []
   };
@@ -64,6 +69,8 @@ app.post('/api/lists/:listId/tasks', async (req, res) => {
   
   const { listId } = req.params;
   const { text, date } = req.body;
+  console.log(listId)
+
   
   const newTask = {
     id: Date.now(),
@@ -71,11 +78,14 @@ app.post('/api/lists/:listId/tasks', async (req, res) => {
     date,
     completed: false
   };
+  // const id = await new ObjectId(listId)
 
   try{
     const todo = await db.collection("lists").updateOne(
-      { _id: new ObjectId(listId)  },{ $push: { tasks: newTask } }
+      { id: listId },{ $push: { tasks: newTask } }
     );
+      // console.log(todo);
+    
     
     if (todo.matchedCount === 0) {
       return res.status(404).json({ error: 'list not' });
@@ -91,7 +101,7 @@ app.delete('/api/lists/:listId/tasks/:taskId', async (req, res) => {
 
   try{
     const todo = await db.collection("lists").updateOne(
-      { _id: new ObjectId(listId)  },{ $pull: { tasks: { id: parseInt(taskId) } } }
+      { id: listId  },{ $pull: { tasks: { id: parseInt(taskId) } } }
     );
     
     if (todo.matchedCount === 0) {
@@ -108,7 +118,7 @@ app.delete('/api/deletelists/:listId', async (req, res) => {
 
   try{
     const todo = await db.collection("lists").deleteOne(
-      { _id: new ObjectId(listId)  }
+      { id: listId  }
     );
     
     if (todo.deletedCount === 0) {
@@ -130,30 +140,30 @@ connectDB().then(()=>{app.listen(3000, () => {
 });})
 
 
-const client = new MongoClient(uri, {
-  serverApi: {
-    version: ServerApiVersion.v1,
-    strict: true,
-    deprecationErrors: true,
-  }
-});
+// const client = new MongoClient(uri, {
+//   serverApi: {
+//     version: ServerApiVersion.v1,
+//     strict: true,
+//     deprecationErrors: true,
+//   }
+// });
 
 
 
 
-async function run() {
-  try {
-    // Connect the client to the server	(optional starting in v4.7)
-    await client.connect();
-    // Send a ping to confirm a successful connection
-    await client.db("admin").command({ ping: 1 });
-    console.log("Pinged your deployment. You successfully connected to MongoDB!");
-  } finally {
-    // Ensures that the client will close when you finish/error
-    await client.close();
-  }
-}
-run().catch(console.dir);
+// async function run() {
+//   try {
+//     // Connect the client to the server	(optional starting in v4.7)
+//     await client.connect();
+//     // Send a ping to confirm a successful connection
+//     await client.db("admin").command({ ping: 1 });
+//     console.log("Pinged your deployment. You successfully connected to MongoDB!");
+//   } finally {
+//     // Ensures that the client will close when you finish/error
+//     await client.close();
+//   }
+// }
+// run().catch(console.dir);
 
 
 

@@ -1,15 +1,15 @@
 import './Newlist.css'
 import { useState } from 'react'
 
-export default function NewList({ setList }) {
+export default function NewList({ setList, refreshList }) {
   const [newListName, setNewListName] = useState('')
 
   const handleCreateList = async () => {
     if (newListName.trim() === '') return
 
-    setList(prev => 
-      [...prev,  { name: newListName.trim() , tasks: [] }]
-    )
+    // setList(prev => 
+    //   [...prev,  { name: newListName.trim() , tasks: [] }]
+    // )
     setNewListName('')
 
     try{
@@ -22,6 +22,7 @@ export default function NewList({ setList }) {
         throw new Error('Failed to add task'); 
       }
       const createdTask = await response.json();
+      refreshList();
     }catch (err) {
       console.error("Error:", err);
     }

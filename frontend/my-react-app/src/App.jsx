@@ -28,7 +28,8 @@ function App() {
 
   const addTaskToList = async (listIndex, newTask) => {
    
-  
+    console.log(listIndex)
+    const li = await listIndex
 
     try{
       const response = await fetch(`http://localhost:3000/api/lists/${listIndex}/tasks`, {
@@ -40,7 +41,7 @@ function App() {
         throw new Error('Failed to add task');
       }
       const createdTask = await response.json();
-      console.log('Task added:', createdTask);
+      // console.log('Task added:', createdTask);
     }catch (err) {
       console.error("Error:", err);
     }
@@ -72,12 +73,12 @@ function App() {
 
   return (
     <div>
-      <NewList setList={setTodolist} />
+      <NewList setList={setTodolist} refreshList={load} />
       <main className="lists-section">
       {todoList.length === 0 ? ( <div className="no-lists">No lists created yet</div>) : (
             <div className="todolist-grid">
               {todoList.map((element) => (
-                <List key={element.id} list={element} listIndex={element._id} onAddTask={addTaskToList}  onDeleteTaskitem={deleteTaskFromList}  onDeleteList={deleteList} />
+                <List key={element.id} list={element} listIndex={element.id} onAddTask={addTaskToList}  onDeleteTaskitem={deleteTaskFromList}  onDeleteList={deleteList} />
                 
               ))}
             </div>

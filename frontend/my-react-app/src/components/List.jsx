@@ -5,7 +5,7 @@ import Listtask from './Listtask.jsx'
 export default function List({ list ,listIndex, onAddTask, onDeleteTaskitem,onDeleteList}) {
     const [newTask, setNewTask] = useState('')  
     const [newDate, setNewDate] = useState('')
-
+   
     const handleClick = () => {
         if (newTask.trim() === '') return
   
@@ -15,7 +15,8 @@ export default function List({ list ,listIndex, onAddTask, onDeleteTaskitem,onDe
             date: newDate,
             completed: false
         }
-        
+        console.log(listIndex);
+
         onAddTask(listIndex, task)
         setNewTask('')
         setNewDate('')
